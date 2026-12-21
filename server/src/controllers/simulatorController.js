@@ -5,6 +5,7 @@ import {
   resumeSimulator,
   startSimulator,
   stopSimulator,
+  generateNextDelivery,
 } from '../simulator/matchSimulator.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { validateMatchIdParam } from '../validators/matchValidator.js';
@@ -21,6 +22,19 @@ export const startSimulatorController = asyncHandler(async (req, res) => {
   const intervalMs = req.body?.intervalMs ?? simulatorIntervalMs;
   const result = await startSimulator(matchId, { intervalMs });
   res.status(200).json(result);
+});
+
+export const simulateDeliveryController = asyncHandler(async (req, res) => {
+  const matchId = validateMatchIdParam(req.params.id);
+  const result = await generateNextDelivery(matchId);
+  res.status(result?.generated ? 200 : 409).json(
+    result?.generated
+      ? result
+      : {
+          status: 'fail',
+          message: 'Match is completed or no delivery could be generated',
+        }
+  );
 });
 
 export const pauseSimulatorController = asyncHandler(async (req, res) => {

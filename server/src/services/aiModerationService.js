@@ -26,6 +26,26 @@ export function isAiModerationConfigured(config = getEnv()) {
   return Boolean(rawKey && !rawKey.startsWith('replace_'));
 }
 
+function applyLocalSafetyFallback(text) {
+  const normalized = String(text || '').trim().toLowerCase();
+  if (!normalized) {
+    return { approved: false, category: 'harmful' };
+  }
+
+  const abusivePatterns = [
+    /\b(kill|hurt|stab|shoot)\s+(?:you|him|her|them)\b/,
+    /\b(hate)\s+(?:you|him|her|them|all)\b/,
+    /\b(?:stupid|idiot|moron|dumb)\b/,
+    /\b(?:bitch|slut|whore)\b/,
+  ];
+
+  if (abusivePatterns.some((pattern) => pattern.test(normalized))) {
+    return { approved: false, category: 'abusive' };
+  }
+
+  return { approved: true, category: 'safe' };
+}
+
 function stripJsonCodeFences(rawText) {
   const trimmed = String(rawText || '').trim();
   const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
@@ -108,12 +128,19 @@ export async function moderateChatMessage(text, options = {}) {
   const configured = isAiModerationConfigured(config);
 
   if (!configured) {
+    const fallback = applyLocalSafetyFallback(text);
+    if (!fallback.approved) {
+      throw new ApiError(
+        422,
+        'Your message was blocked because it violates fan chat community guidelines.'
+      );
+    }
     return {
       configured: false,
       approved: true,
-      category: 'unverified',
-      moderationSource: 'unconfigured',
-      provider: 'none',
+      category: fallback.category,
+      moderationSource: 'local-fallback',
+      provider: 'local',
     };
   }
 

@@ -16,6 +16,7 @@ import { authenticate, authorize } from '../middleware/authMiddleware.js';
 import chatRoutes from './chatRoutes.js';
 import predictionRoutes from './predictionRoutes.js';
 import simulatorRoutes from './simulatorRoutes.js';
+import { simulateDeliveryController } from '../controllers/simulatorController.js';
 
 const router = Router();
 
@@ -40,6 +41,7 @@ router.get('/:id/leaderboard', getMatchLeaderboardController);
 router.post('/', authenticate, authorize('admin'), createMatchController);
 router.patch('/:id', authenticate, authorize('admin'), updateMatchController);
 router.delete('/:id', authenticate, authorize('admin'), deleteMatchController);
+router.post('/:id/simulate', authenticate, authorize('admin'), simulateDeliveryController);
 
 router.post('/:id/ask', askLimiter, askMatchController);
 router.use('/:id/chat', chatRoutes);
