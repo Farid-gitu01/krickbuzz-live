@@ -169,7 +169,7 @@ export function AskMatchPage() {
               description="Create or seed a match to ask questions about recorded deliveries and scores."
             />
           ) : (
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
               <label
                 htmlFor="ask-match-select"
                 className="text-xs font-semibold text-ink-muted"
@@ -184,7 +184,7 @@ export function AskMatchPage() {
                   setAskError('');
                 }}
                 disabled={asking}
-                className="rounded-xl border border-border-subtle bg-pearl px-3.5 py-2 text-xs font-semibold text-ink focus:border-indigo-royal focus:bg-white focus:outline-none"
+                className="max-w-full min-w-0 rounded-xl border border-border-subtle bg-pearl px-3.5 py-2 text-xs font-semibold text-ink focus:border-indigo-royal focus:bg-white focus:outline-none sm:w-auto"
               >
                 {matches.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -224,7 +224,7 @@ export function AskMatchPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-2">
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
             <label htmlFor="ask-match-input" className="sr-only">
               Ask a question about the match
             </label>
@@ -239,7 +239,7 @@ export function AskMatchPage() {
                 if (askError) setAskError('');
               }}
               placeholder="Ask about top scorers, wickets, run rate, extras, or the previous over..."
-              className="h-11 flex-1 rounded-full border border-border-subtle bg-pearl px-4 text-sm text-ink placeholder:text-silver focus:border-indigo-royal focus:bg-white focus:outline-none disabled:opacity-60"
+              className="h-11 min-w-0 w-full flex-1 rounded-full border border-border-subtle bg-pearl px-4 text-sm text-ink placeholder:text-silver focus:border-indigo-royal focus:bg-white focus:outline-none disabled:opacity-60"
             />
             <Button
               type="submit"

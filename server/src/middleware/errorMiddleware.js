@@ -17,7 +17,7 @@ export function createErrorMiddleware(config = getEnv()) {
     if (err instanceof ApiError) {
       statusCode = err.statusCode;
       message = sanitizeErrorText(err.message);
-      details = err.details;
+      details = statusCode < 500 ? err.details : null;
     } else if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
       statusCode = 400;
       message = 'Invalid JSON payload';
@@ -32,9 +32,9 @@ export function createErrorMiddleware(config = getEnv()) {
       message = 'Duplicate value already exists';
     } else if (err?.statusCode && Number.isInteger(err.statusCode)) {
       statusCode = err.statusCode;
-      message = statusCode < 500 || config.isDevelopment ? sanitizeErrorText(err.message) : message;
-    } else if (config.isDevelopment && err?.message) {
-      message = sanitizeErrorText(err.message);
+      if (statusCode < 500) {
+        message = sanitizeErrorText(err.message);
+      }
     }
 
     if (statusCode >= 500) {
@@ -56,10 +56,6 @@ export function createErrorMiddleware(config = getEnv()) {
 
     if (details) {
       response.details = details;
-    }
-
-    if (config.isDevelopment && statusCode >= 500 && err?.stack) {
-      response.stack = sanitizeErrorText(err.stack);
     }
 
     res.status(statusCode).json(response);

@@ -11,6 +11,8 @@
     "start": "npm run start --prefix server",
     "seed:admin": "npm run seed:admin --prefix server",
     "seed:demo": "npm run seed:demo --prefix server",
+    "import:ipl": "npm run import:ipl --prefix server",
+    "test": "npm run test --prefix server",
     "install:all": "npm install && npm install --prefix client && npm install --prefix server"
   },
   "devDependencies": {

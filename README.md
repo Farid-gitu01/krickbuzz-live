@@ -93,3 +93,63 @@ Expected response:
 ```json
 { "status": "ok" }
 ```
+
+## PulseIQ
+
+PulseIQ adds explainable, persisted-data-only cricket analytics to the Match Centre.
+
+### Analytics formulas
+
+- **Momentum index:** A deterministic 0–100 rolling-window score using run rate, boundary percentage,
+  dot-ball percentage, wickets and recent run-rate trend across the latest 12 legal deliveries.
+  It represents recent match momentum only, not win probability.
+- **Batting pressure index:** A deterministic 0–100 score using wickets lost, recent dot-ball percentage,
+  current run rate, chase required run rate, wickets remaining and overs remaining.
+- **Turning points:** Persisted wickets, sixes, scoring bursts, dot-ball sequences and boundaries are
+  classified using documented thresholds. Only meaningful events are returned.
+- **Recent phases:** The latest and previous 12-legal-ball windows are compared. Incomplete phases are
+  labeled with `dataAvailable` and `completedOver`.
+
+### REST endpoints
+
+- `GET /api/matches/:id/pulseiq`
+- `GET /api/matches/:id/pulseiq/turning-points`
+- `GET /api/matches/:id/pulseiq/phases`
+- `GET /api/matches/:id/pulseiq/explanation`
+- `POST /api/matches/:id/pulseiq/explanation/refresh` (authenticated)
+
+PulseIQ analytics are calculated from persisted `Ball` and `Innings` records. Realtime updates use
+the existing WebSocket server and are emitted as `pulseiq_update` events. AI explanations use only
+server-calculated PulseIQ snapshots and Gemini failures fall back to verified deterministic statistics.
+
+## Historical IPL Data
+
+The Cricsheet IPL male dataset is extracted under `data/ipl_male`. It contains 1,243 matches,
+2,514 innings and 295,732 deliveries. Historical data retains Cricsheet people and venue registry IDs
+where available and is licensed under ODC-By with attribution.
+
+Import or restart the import idempotently:
+
+```bash
+npm run import:ipl --prefix server
+npm run import:ipl --prefix server -- --limit 5
+```
+
+MongoDB collections:
+
+- `historicalMatches`
+- `historicalInnings`
+- `historicalDeliveries`
+- `historicalImportStatus`
+
+Public read-only APIs:
+
+- `GET /api/historical/ipl/coverage`
+- `GET /api/historical/ipl/players?name=V%20Kohli&registryId=<optional>`
+- `GET /api/historical/ipl/matchups?batter=V%20Kohli&bowler=JJ%20Bumrah`
+- `GET /api/historical/ipl/venues?venue=M%20Chinnaswamy%20Stadium&page=1&limit=20`
+- `GET /api/historical/ipl/teams/head-to-head?teamA=Mumbai%20Indians&teamB=Chennai%20Super%20Kings`
+
+The importer is a server-only script and is not exposed by an HTTP endpoint. Historical context is
+supplementary to live Match Centre/PulseIQ data and is omitted unless player, team or venue identities
+are sufficiently reliable.

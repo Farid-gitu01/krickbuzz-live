@@ -17,6 +17,13 @@ import chatRoutes from './chatRoutes.js';
 import predictionRoutes from './predictionRoutes.js';
 import simulatorRoutes from './simulatorRoutes.js';
 import { simulateDeliveryController } from '../controllers/simulatorController.js';
+import {
+  getPulseIqController,
+  getPulseIqExplanationController,
+  getPulseIqRecentPhasesController,
+  getPulseIqTurningPointsController,
+  refreshPulseIqExplanationController,
+} from '../controllers/pulseIqController.js';
 
 const router = Router();
 
@@ -37,11 +44,16 @@ router.get('/:id/balls', getMatchBallsController);
 router.get('/:id/ai-commentary', getMatchAiCommentaryController);
 router.get('/:id/score', getMatchScoreController);
 router.get('/:id/leaderboard', getMatchLeaderboardController);
+router.get('/:id/pulseiq', getPulseIqController);
+router.get('/:id/pulseiq/turning-points', getPulseIqTurningPointsController);
+router.get('/:id/pulseiq/phases', getPulseIqRecentPhasesController);
+router.get('/:id/pulseiq/explanation', getPulseIqExplanationController);
 
 router.post('/', authenticate, authorize('admin'), createMatchController);
 router.patch('/:id', authenticate, authorize('admin'), updateMatchController);
 router.delete('/:id', authenticate, authorize('admin'), deleteMatchController);
 router.post('/:id/simulate', authenticate, authorize('admin'), simulateDeliveryController);
+router.post('/:id/pulseiq/explanation/refresh', authenticate, refreshPulseIqExplanationController);
 
 router.post('/:id/ask', askLimiter, askMatchController);
 router.use('/:id/chat', chatRoutes);

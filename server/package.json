@@ -8,7 +8,9 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
-    "seed:demo": "node src/scripts/seedDemoMatch.js"
+    "seed:demo": "node src/scripts/seedDemoMatch.js",
+    "test": "node --test test/**/*.test.js",
+    "import:ipl": "node src/scripts/importIplHistory.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

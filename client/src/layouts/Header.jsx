@@ -44,7 +44,7 @@ export function Header({ onOpenMobileMenu, pageTitle = 'Match Centre' }) {
           </span>
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md">
+        <form onSubmit={handleSearchSubmit} className="min-w-0 flex-1 max-w-md">
           <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

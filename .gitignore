@@ -47,3 +47,7 @@ client/.vite/
 # Local credentials & temporary scratch scripts
 mngodb pass.txt
 scratch/
+
+# Historical IPL source data
+data/*.zip
+data/ipl_male/

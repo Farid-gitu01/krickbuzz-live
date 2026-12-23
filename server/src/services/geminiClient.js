@@ -1,8 +1,8 @@
 import { getEnv } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-export const DEFAULT_GEMINI_TIMEOUT_MS = 8000;
+export const DEFAULT_GEMINI_MODEL = 'gemini-flash-lite-latest';
+export const DEFAULT_GEMINI_TIMEOUT_MS = 15000;
 
 export function isGeminiConfigured(config = getEnv()) {
   const rawKey = String(config?.geminiApiKey || '').trim();
@@ -92,6 +92,16 @@ export async function callGeminiGenerateContent({
 
   if (!response.ok) {
     const status = response.status === 429 ? 429 : 503;
+    console.warn(
+      JSON.stringify({
+        level: 'warn',
+        event: 'gemini_http_error',
+        model,
+        httpStatus: response.status,
+        category: status === 429 ? 'RATE_LIMITED' : 'PROVIDER_ERROR',
+        timestamp: new Date().toISOString(),
+      })
+    );
     const message =
       response.status === 429
         ? 'AI service is busy right now. Please wait a moment and try again.'

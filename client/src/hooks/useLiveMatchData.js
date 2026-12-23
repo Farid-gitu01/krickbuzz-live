@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchMatchAiCommentary } from '../services/aiService.js';
 import { fetchMatchBalls, fetchMatchScore } from '../services/matchService.js';
+import { fetchPulseIq, fetchPulseIqExplanation } from '../services/pulseIqService.js';
 import { useWebSocket } from './useWebSocket.js';
 
 const BALL_FEED_WINDOW = 40;
@@ -19,6 +20,8 @@ export function useLiveMatchData(matchId) {
   const [lastPredictionEvent, setLastPredictionEvent] = useState(null);
   const [lastLeaderboardEvent, setLastLeaderboardEvent] = useState(null);
   const [lastChatEvent, setLastChatEvent] = useState(null);
+  const [pulseIqSnapshot, setPulseIqSnapshot] = useState(null);
+  const [pulseIqExplanation, setPulseIqExplanation] = useState(null);
 
   const lastBallSeqRef = useRef(0);
   const lastScoreSeqRef = useRef(0);
@@ -32,6 +35,8 @@ export function useLiveMatchData(matchId) {
     setBalls([]);
     setAiCommentaryBySeq({});
     setScoreData(null);
+    setPulseIqSnapshot(null);
+    setPulseIqExplanation(null);
     setLastChatEvent(null);
     lastBallSeqRef.current = 0;
     lastScoreSeqRef.current = 0;
@@ -42,7 +47,7 @@ export function useLiveMatchData(matchId) {
       const lastSeq = score.lastSequence ?? 0;
       const windowSince = Math.max(0, lastSeq - BALL_FEED_WINDOW);
 
-      const [ballsRes, aiCommRes] = await Promise.all([
+      const [ballsRes, aiCommRes, pulseIqRes, pulseIqExplanationRes] = await Promise.all([
         fetchMatchBalls(matchId, {
           since: windowSince,
           limit: 50,
@@ -51,6 +56,8 @@ export function useLiveMatchData(matchId) {
           since: windowSince,
           limit: 60,
         }).catch(() => null),
+        fetchPulseIq(matchId).catch(() => null),
+        fetchPulseIqExplanation(matchId).catch(() => null),
       ]);
 
       const fetchedBalls = ballsRes.balls || [];
@@ -70,6 +77,8 @@ export function useLiveMatchData(matchId) {
       lastStatusSeqRef.current = initSeq;
 
       setScoreData(score);
+      setPulseIqSnapshot(pulseIqRes);
+      setPulseIqExplanation(pulseIqExplanationRes);
       setBalls(fetchedBalls);
       setAiCommentaryBySeq(commentaryMap);
       setEarliestLoadedSeq(fetchedBalls.length > 0 ? fetchedBalls[0].seq : null);
@@ -225,6 +234,11 @@ export function useLiveMatchData(matchId) {
         return;
       }
 
+      if (event.type === 'pulseiq_update') {
+        setPulseIqSnapshot(event.snapshot || null);
+        return;
+      }
+
       if (event.type === 'ai_commentary') {
         const seq = Number(event.seq ?? event.aiCommentary?.ballSequence);
         const entry = event.aiCommentary || {
@@ -311,6 +325,9 @@ export function useLiveMatchData(matchId) {
     lastPredictionEvent,
     lastLeaderboardEvent,
     lastChatEvent,
+    pulseIqSnapshot,
+    pulseIqExplanation,
+    setPulseIqExplanation,
     reload: loadInitialData,
   };
 }

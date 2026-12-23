@@ -9,7 +9,8 @@ import {
 } from '../services/predictionService.js';
 import { calculateChaseMetrics, reconcileMatchScore } from '../services/scoringService.js';
 import { ApiError } from '../utils/ApiError.js';
-import { broadcastDeliveryEvents, broadcastMatchControlStatus } from '../websocket/wsHub.js';
+import { broadcastDeliveryEvents, broadcastMatchControlStatus, broadcastPulseIqUpdate } from '../websocket/wsHub.js';
+import { buildPulseIqSnapshot } from '../services/pulseIqService.js';
 import {
   applyDeliveryToState,
   generateDeliveryOutcome,
@@ -193,6 +194,22 @@ export async function generateNextDelivery(matchId, forcedOutcome = null) {
           })
         );
       }
+
+      setImmediate(() => {
+        buildPulseIqSnapshot(matchId)
+          .then((snapshot) => broadcastPulseIqUpdate(matchId, snapshot))
+          .catch((error) => {
+            console.warn(
+              JSON.stringify({
+                level: 'warn',
+                event: 'pulseiq_realtime_update_failed',
+                matchId,
+                message: error.message,
+                timestamp: new Date().toISOString(),
+              })
+            );
+          });
+      });
 
       // Queue AI commentary asynchronously so Gemini latency never delays live balls.
       queueAiCommentaryForBall(matchId, result.ball);

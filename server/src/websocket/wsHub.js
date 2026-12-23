@@ -317,6 +317,17 @@ export function broadcastMatchControlStatus(matchId, statusPayload = {}) {
   });
 }
 
+export function broadcastPulseIqUpdate(matchId, snapshot) {
+  if (!matchId || !snapshot) return 0;
+  return broadcastToMatch(matchId, {
+    type: 'pulseiq_update',
+    matchId,
+    seq: snapshot.sourceSequence?.last ?? 0,
+    snapshot,
+    timestamp: snapshot.calculationTimestamp,
+  });
+}
+
 /**
  * Broadcasts persisted delivery events in strict logical order:
  * 1. ball

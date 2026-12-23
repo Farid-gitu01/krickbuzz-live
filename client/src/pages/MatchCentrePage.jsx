@@ -15,6 +15,7 @@ import { Link, useParams } from 'react-router-dom';
 import { MatchChatPanel } from '../components/chat/MatchChatPanel.jsx';
 import { TeamBadge } from '../components/match/MatchCard.jsx';
 import { RunRateChart } from '../components/match/RunRateChart.jsx';
+import { PulseIqPanel } from '../components/match/PulseIqPanel.jsx';
 import { PredictionPanel } from '../components/predictions/PredictionPanel.jsx';
 import {
   Badge,
@@ -29,6 +30,7 @@ import {
 } from '../components/ui/index.js';
 import { useLiveMatchData } from '../hooks/useLiveMatchData.js';
 import { fetchMatches } from '../services/matchService.js';
+import { refreshPulseIqExplanation } from '../services/pulseIqService.js';
 import { getBallAccent, getStatusBadgeVariant } from '../utils/formatters.js';
 
 function mapWsStatusToIndicator(wsStatus, matchStatus) {
@@ -65,6 +67,9 @@ export function MatchCentrePage() {
     lastPredictionEvent,
     lastChatEvent,
     reload,
+    pulseIqSnapshot,
+    pulseIqExplanation,
+    setPulseIqExplanation,
   } = useLiveMatchData(matchId);
 
   const [otherMatches, setOtherMatches] = useState([]);
@@ -140,6 +145,12 @@ export function MatchCentrePage() {
     currentScore?.targetRuns && currentScore.targetRuns > 0
       ? Math.min(100, Math.round((currentScore.totalRuns / currentScore.targetRuns) * 100))
       : null;
+
+  const refreshPulseIq = () => {
+    refreshPulseIqExplanation(matchId)
+      .then((next) => setPulseIqExplanation(next))
+      .catch(() => {});
+  };
 
   return (
     <div className="space-y-5">
@@ -365,6 +376,12 @@ export function MatchCentrePage() {
             balls={balls}
             team1Label={inningsList[0]?.battingTeam || 'Innings 1'}
             team2Label={inningsList[1]?.battingTeam || 'Innings 2'}
+          />
+
+          <PulseIqPanel
+            snapshot={pulseIqSnapshot}
+            explanation={pulseIqExplanation}
+            onRefreshExplanation={refreshPulseIq}
           />
 
           {/* Ball-by-Ball Feed */}

@@ -75,15 +75,25 @@ export async function connectDatabase(mongoUri) {
   }
 
   registerConnectionListeners();
-
-  try {
-    await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-    });
-    return mongoose.connection;
-  } catch (error) {
-    throw new Error(`Failed to connect to MongoDB: ${error.message}`);
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await mongoose.connect(mongoUri, {
+        serverSelectionTimeoutMS: 15000,
+        connectTimeoutMS: 15000,
+        heartbeatFrequencyMS: 10000,
+      });
+      return mongoose.connection;
+    } catch (error) {
+      lastError = error;
+      await mongoose.disconnect().catch(() => {});
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, 750 * attempt));
+      }
+    }
   }
+
+  throw new Error(`Failed to connect to MongoDB: ${lastError?.message || 'Unknown connection error'}`);
 }
 
 export async function disconnectDatabase() {
